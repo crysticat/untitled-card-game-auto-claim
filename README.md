@@ -1,24 +1,75 @@
-# UCG 2-Hour Claim Companion
+# UCG.lol 2-Hour Claim Companion
 
-A Windows desktop companion for tracking the UCG.lol claim cooldown. The configured minimum interval is **2 hours (120 minutes)**.
+A Windows/macOS desktop companion for tracking UCG.lol's approved two-hour claim interval. It provides a local countdown, reminders, a Discord channel shortcut, and a one-click copy of `/claim` so you can submit the command yourself.
 
-## Current status
+> **Reminder mode, not an auto-claimer.** This release does not submit Discord commands. Automatic claims remain disabled until UCG provides a documented, owner-approved API and authentication contract.
 
-This repository contains the v1.2.0 review-source package locally, but the source ZIP still needs to be uploaded as a repository file or GitHub Release asset. The GitHub connection available for this task can create and update text files, but cannot upload binary release assets or rename repositories.
+## What the app does
 
-**Automatic claim submission is not enabled.** The integration layer intentionally remains disabled until UCG.lol's owner supplies the approved API endpoint, authentication method, request format, and response format. This project does not automate Discord user accounts, use self-bots, or extract browser session cookies.
+- Shows the two-hour countdown and next eligible claim time.
+- Enforces a hard 120-minute minimum in both the settings UI and SQLite storage.
+- Saves reminder state and recovers the countdown after an app restart.
+- Provides start, pause, resume, and stop controls.
+- Prevents multiple app instances from racing over the same database.
+- Stores settings and claim history outside the installation directory.
+- Validates Discord channel links before opening them.
+- Copies `/claim` to the clipboard for the user to submit manually.
+- Records success, cooldown, and failed attempts.
+- Exports claim history to CSV and checks database integrity.
 
-## Source package
+## Safety boundary
 
-- Intended package: `UCG_2-Hour_Claim_Companion_v1.2.0_review_source.zip`
-- SHA-256: `7267e5e378099ab2af09e0958c455f507e961702f80a69ef49fca08bba457b20`
-- Package contents: PySide6 desktop app, scheduler, SQLite storage, Discord helper, disabled API integration contract, Windows run/build scripts, and tests.
-- See `DEVELOPER_REVIEW.md` inside the source package for integration requirements and review notes.
+The app does not collect Discord passwords, user tokens, browser cookies, or bot credentials. It does not automate a normal Discord user account, impersonate a user through a bot, or guess private UCG endpoints. A claim must be submitted by you in Discord.
 
-## Build
+The official-provider adapter is deliberately disabled. See [the owner API checklist](docs/OWNER_API_CHECKLIST.md) before implementing any integration.
 
-The package targets Python 3.12+ and PySide6. On Windows, extract the source package and run `build_windows.bat` from its project directory.
+## Run from source
 
-## Existing project files
+Requires Python 3.12 or newer:
 
-The original Project Suncoast GTA build prompt has been kept in this repository unchanged while this claim-companion project is being added.
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
+
+On Windows, run `run_windows.bat`.
+
+## Build locally
+
+**Windows x64:** run `build_windows.bat` from Command Prompt with Python 3.12 installed.
+
+**macOS:** run:
+
+```bash
+chmod +x build_macos.sh
+./build_macos.sh
+```
+
+PyInstaller must build on the target OS and CPU architecture. Build on Apple Silicon for ARM64 or on Intel macOS for x64.
+
+## Diagnostics and tests
+
+```bash
+python app.py --version
+python app.py --check-data
+python -m unittest discover -s tests -v
+python -m compileall -q .
+```
+
+`--check-data` checks SQLite integrity and prints local claim totals without opening the GUI.
+
+## Local data
+
+Data is kept outside the install folder so replacing the app does not erase settings or history:
+
+- Windows: `%APPDATA%\UCGHourlyClaimer\claimer.sqlite3`
+- macOS: `~/Library/Application Support/UCGHourlyClaimer/claimer.sqlite3`
+- Linux: `$XDG_DATA_HOME/UCGHourlyClaimer/claimer.sqlite3` or `~/.local/share/UCGHourlyClaimer/claimer.sqlite3`
+
+The timer runs while the app is open or minimized to the system tray. Choosing **Quit** exits the app; this version does not install a separate background service.
+
+## Project notes
+
+See [CHANGELOG.md](CHANGELOG.md), [DEVELOPER_REVIEW.md](DEVELOPER_REVIEW.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
+
+The original GTA build prompt and v1.2.0 checksum are preserved under `archive/`. No open-source license has been selected yet.
